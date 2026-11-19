@@ -62,7 +62,7 @@ export const DeletarRelatoDia = async (
 export const BuscarSugestaoRelatoDia = async (
 	usuarioId: number,
 ): Promise<string> => {
-	const response = await api.get<string>(`/relato/IA-sugestao/${usuarioId}`);
+	const response = await api.post<string>(`/relato/IA-sugestao/${usuarioId}`);
 
 	if (response.status !== 200) {
 		throw new Error(`Resposta da sugestão não foi OK (HTTP ${response.status}).`);
