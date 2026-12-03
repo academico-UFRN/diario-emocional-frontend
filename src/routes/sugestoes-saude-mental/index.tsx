@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { obterUsuarioId } from "@/lib/auth";
+import { obterInstanciaSalva } from "@/lib/instancia";
 
 export const Route = createFileRoute("/sugestoes-saude-mental/")({
 	component: RouteComponent,
@@ -77,14 +78,28 @@ function CartaoSolicitacao({
 
 function RouteComponent() {
 	const usuarioId = obterUsuarioId();
+	const instancia = obterInstanciaSalva();
 	const queryClient = useQueryClient();
-	const queryKey = ["sugestoesSaudeMental", usuarioId];
+	const queryKey = ["sugestoesSaudeMental", instancia, usuarioId];
 	const { data, isLoading, isError } = useQuery({
 		queryKey,
-		queryFn: () => ListarSolicitacoesSaudeMental(usuarioId),
+		queryFn: () => {
+			if (!instancia) {
+				throw new Error("Selecione uma instância para carregar sugestões.");
+			}
+
+			return ListarSolicitacoesSaudeMental(usuarioId, instancia);
+		},
+		enabled: instancia !== null,
 	});
 	const mutation = useMutation({
-		mutationFn: () => CriarSolicitacaoSaudeMental(usuarioId),
+		mutationFn: () => {
+			if (!instancia) {
+				throw new Error("Selecione uma instância para gerar sugestões.");
+			}
+
+			return CriarSolicitacaoSaudeMental(usuarioId, instancia);
+		},
 		onSuccess: () => queryClient.invalidateQueries({ queryKey }),
 	});
 	const identificadorAusente = data?.some(
@@ -104,7 +119,7 @@ function RouteComponent() {
 				</div>
 				<Button
 					onClick={() => mutation.mutate()}
-					disabled={mutation.isPending}
+					disabled={mutation.isPending || !instancia}
 				>
 					<Sparkles aria-hidden="true" />
 					{mutation.isPending ? "Gerando sugestões..." : "Gerar sugestões com IA"}

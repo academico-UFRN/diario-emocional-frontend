@@ -1,12 +1,21 @@
 import type { AxiosResponse } from "axios";
 import { api } from "../axios";
+import {
+	CONFIGURACAO_INSTANCIA,
+	type Instancia,
+} from "@/lib/instancia";
 import type { SolicitacaoSaudeMental } from "./schema";
+
+function obterRotaSugestoes(instancia: Instancia): string {
+	return CONFIGURACAO_INSTANCIA[instancia].rotaSugestoes;
+}
 
 export const CriarSolicitacaoSaudeMental = async (
 	usuarioId: number,
+	instancia: Instancia,
 ): Promise<SolicitacaoSaudeMental> => {
 	const response: AxiosResponse<SolicitacaoSaudeMental> = await api.post(
-		`/sugestao-saude-mental/${usuarioId}`,
+		`${obterRotaSugestoes(instancia)}/${usuarioId}`,
 	);
 
 	return response.data;
@@ -14,9 +23,10 @@ export const CriarSolicitacaoSaudeMental = async (
 
 export const ListarSolicitacoesSaudeMental = async (
 	usuarioId: number,
+	instancia: Instancia,
 ): Promise<SolicitacaoSaudeMental[]> => {
 	const response: AxiosResponse<SolicitacaoSaudeMental[]> = await api.get(
-		`/sugestao-saude-mental/buscarVarios/${usuarioId}`,
+		`${obterRotaSugestoes(instancia)}/${usuarioId}`,
 	);
 
 	return response.data;
@@ -25,9 +35,10 @@ export const ListarSolicitacoesSaudeMental = async (
 export const BuscarSolicitacaoSaudeMental = async (
 	usuarioId: number,
 	solicitacaoId: number,
+	instancia: Instancia,
 ): Promise<SolicitacaoSaudeMental> => {
 	const response: AxiosResponse<SolicitacaoSaudeMental> = await api.get(
-		`/sugestao-saude-mental/buscarEspecifico/${usuarioId}/${solicitacaoId}`,
+		`${obterRotaSugestoes(instancia)}/${usuarioId}/${solicitacaoId}`,
 	);
 
 	return response.data;

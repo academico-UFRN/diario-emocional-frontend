@@ -1,3 +1,5 @@
+import { limparInstancia, obterInstanciaSalva } from "./instancia";
+
 const USUARIO_ID_KEY = "diario-emocional-usuario-id";
 
 export function obterUsuarioId(): number {
@@ -12,6 +14,10 @@ export function obterUsuarioId(): number {
 
 export function obterUsuarioIdSalvo(): number | null {
 	try {
+		if (!obterInstanciaSalva()) {
+			return null;
+		}
+
 		return obterUsuarioId();
 	} catch {
 		return null;
@@ -28,4 +34,5 @@ export function salvarUsuarioId(usuarioId: number): void {
 
 export function encerrarSessao(): void {
 	localStorage.removeItem(USUARIO_ID_KEY);
+	limparInstancia();
 }
