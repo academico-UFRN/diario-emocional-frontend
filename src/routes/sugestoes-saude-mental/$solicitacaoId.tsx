@@ -6,6 +6,7 @@ import { Heading } from "@/components/-/typography";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { obterUsuarioId } from "@/lib/auth";
+import { obterInstanciaSalva } from "@/lib/instancia";
 
 export const Route = createFileRoute("/sugestoes-saude-mental/$solicitacaoId")({
 	component: RouteComponent,
@@ -19,12 +20,19 @@ function formatarData(data: string) {
 
 function RouteComponent() {
 	const usuarioId = obterUsuarioId();
+	const instancia = obterInstanciaSalva();
 	const { solicitacaoId: idParam } = useParams({ from: Route.id });
 	const solicitacaoId = Number(idParam);
 	const { data, isLoading, isError } = useQuery({
-		queryKey: ["sugestaoSaudeMental", usuarioId, solicitacaoId],
-		queryFn: () => BuscarSolicitacaoSaudeMental(usuarioId, solicitacaoId),
-		enabled: Number.isInteger(solicitacaoId) && solicitacaoId > 0,
+		queryKey: ["sugestaoSaudeMental", instancia, usuarioId, solicitacaoId],
+		queryFn: () => {
+			if (!instancia) {
+				throw new Error("Selecione uma instância para carregar a solicitação.");
+			}
+
+			return BuscarSolicitacaoSaudeMental(usuarioId, solicitacaoId, instancia);
+		},
+		enabled: instancia !== null && Number.isInteger(solicitacaoId) && solicitacaoId > 0,
 	});
 	const sugestoes = data?.sugestoes ?? [];
 

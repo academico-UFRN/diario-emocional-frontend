@@ -1,7 +1,13 @@
 // src/routes/__root.tsx
 
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import {
+	Dumbbell,
+	GraduationCap,
+	LogOut,
+	Stethoscope,
+	type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { ModeToggle } from "@/components/-/mode-toggle";
 import { StreakDialog } from "@/components/-/streak-dialog";
@@ -10,14 +16,41 @@ import { LembreteWatcher } from "@/components/lembrete-watcher";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/toast";
 import { encerrarSessao, obterUsuarioIdSalvo } from "@/lib/auth";
+import {
+	CONFIGURACAO_INSTANCIA,
+	obterInstanciaSalva,
+	type Instancia,
+} from "@/lib/instancia";
 import { queryClient } from "@/lib/react-query";
 
 export const Route = createRootRoute({
 	component: RootComponent,
 });
 
+const identidadeVisual: Record<
+	Instancia,
+	{ icon: LucideIcon; classes: string; destaque: string }
+> = {
+	estudantes: {
+		icon: GraduationCap,
+		classes: "border-sky-200 bg-sky-50 text-sky-800",
+		destaque: "border-b-2 border-b-sky-500",
+	},
+	"profissionais-saude": {
+		icon: Stethoscope,
+		classes: "border-emerald-200 bg-emerald-50 text-emerald-800",
+		destaque: "border-b-2 border-b-emerald-500",
+	},
+	musculacao: {
+		icon: Dumbbell,
+		classes: "border-orange-200 bg-orange-50 text-orange-800",
+		destaque: "border-b-2 border-b-orange-500",
+	},
+};
+
 function RootComponent() {
 	const [usuarioId, setUsuarioId] = useState(obterUsuarioIdSalvo);
+	const instancia = obterInstanciaSalva();
 
 	function handleLogout() {
 		encerrarSessao();
@@ -25,7 +58,7 @@ function RootComponent() {
 		setUsuarioId(null);
 	}
 
-	if (usuarioId === null) {
+	if (usuarioId === null || !instancia) {
 		return (
 			<>
 				<LoginPage onLogin={setUsuarioId} />
@@ -34,9 +67,12 @@ function RootComponent() {
 		);
 	}
 
+	const visual = identidadeVisual[instancia];
+	const IconeInstancia = visual.icon;
+
 	return (
 		<div className="flex flex-col h-screen overflow-hidden">
-			<div className="flex gap-8 justify-between p-2 border-b items-center shrink-0">
+			<div className={`flex gap-8 justify-between p-2 border-b items-center shrink-0 ${visual.destaque}`}>
 				<nav className="flex gap-4 item-center">
 					<Link
 						to="/"
@@ -85,6 +121,13 @@ function RootComponent() {
 				</nav>
 
 				<div className="flex items-center gap-2">
+					<span
+						className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${visual.classes}`}
+						title={`Instância ativa: ${CONFIGURACAO_INSTANCIA[instancia].nome}`}
+					>
+						<IconeInstancia aria-hidden="true" className="size-4" />
+						<span>{CONFIGURACAO_INSTANCIA[instancia].nome}</span>
+					</span>
 					<StreakDialog usuarioId={usuarioId} />
 					<ModeToggle />
 					<Button

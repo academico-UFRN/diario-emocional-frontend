@@ -1,15 +1,18 @@
-import axios, { AxiosError } from "axios";
+import axios, { type AxiosError } from "axios";
 import { errorResponseSchema, type ErrorResponse } from "./schemas";
+import { obterInstanciaSalva, obterUrlApiInstancia } from "@/lib/instancia";
 
 export const api = axios.create({
-	baseURL: import.meta.env.VITE_API_URL
-		? import.meta.env.VITE_API_URL
-		: "https://diario-emocional-backend-framework.onrender.com",
+	baseURL: obterUrlApiInstancia(obterInstanciaSalva()),
 	headers: {
 		"Content-Type": "application/json",
 	},
 });
 
+api.interceptors.request.use((config) => {
+	config.baseURL = obterUrlApiInstancia(obterInstanciaSalva());
+	return config;
+});
 
 api.interceptors.response.use(
 	(response) => response,

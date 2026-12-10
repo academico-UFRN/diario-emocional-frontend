@@ -1,5 +1,27 @@
 # React + TypeScript + Vite
 
+## Instâncias da API
+
+Antes de entrar, o usuário escolhe entre Estudantes, Profissionais da saúde e
+Musculação. Configure os endereços das APIs com estas variáveis de ambiente:
+
+- `VITE_API_URL_ESTUDANTES`
+- `VITE_API_URL_PROFISSIONAIS_SAUDE`
+- `VITE_API_URL_MUSCULACAO`
+
+Se uma URL específica não estiver definida, a aplicação usa `VITE_API_URL` como
+fallback (ou `http://localhost:8080` quando ela também não estiver definida).
+As variáveis são incorporadas ao frontend durante o build.
+
+As sugestões de saúde mental também usam a rota específica da instância:
+
+- Estudantes: `/sugestoes-estudante/{usuarioId}`
+- Profissionais da saúde: `/sugestoes-profissional-saude/{usuarioId}`
+- Musculação: `/sugestoes-musculacao/{usuarioId}`
+
+As operações de detalhe acrescentam o identificador da solicitação ao final da
+rota.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:
