@@ -10,6 +10,8 @@ export interface ChatResponse {
     titulo: string;
     mensagens: ChatMessage[];
     modelo: string;
+    pergunta?: string | null;
+    concluiu?: boolean;
 }
 
 export interface ChatRequest {
