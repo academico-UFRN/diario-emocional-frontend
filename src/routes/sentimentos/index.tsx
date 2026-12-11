@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heading } from "@/components/-/typography";
 import { buttonVariants } from "@/components/ui/button";
+import { CONFIGURACAO_INSTANCIA, obterInstanciaSalva } from "@/lib/instancia";
 import { TableAvaliation } from "./-components/table-avaliation";
 
 export const Route = createFileRoute("/sentimentos/")({
@@ -10,12 +11,15 @@ export const Route = createFileRoute("/sentimentos/")({
 });
 
 function RouteComponent() {
+	const instancia = obterInstanciaSalva() ?? "estudantes";
+	const configuracao = CONFIGURACAO_INSTANCIA[instancia];
+
 	return (
 		<main className="flex flex-col gap-8 p-4 max-w-270 w-full mx-auto">
 			<header className="flex flex-col gap-4">
-				<div className="flex items-center justify-between">
+				<div className="flex flex-wrap items-center justify-between gap-4">
 					<Heading as="h1" variant="h3">
-						Avaliação de Sentimentos
+						{configuracao.tituloAvaliacao}
 					</Heading>
 					<Link
 						to="/sentimentos/criar"
@@ -25,8 +29,8 @@ function RouteComponent() {
 						Adicionar Nova Avaliação
 					</Link>
 				</div>
-				<p>
-					Registre seu estado emocional e acompanhe sua evolução ao longo do tempo
+				<p className="text-muted-foreground">
+					{configuracao.descricaoAvaliacao}
 				</p>
 			</header>
 

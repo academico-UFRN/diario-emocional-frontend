@@ -1,61 +1,98 @@
-import { Delete, Edit, Sad01Icon } from "@hugeicons/core-free-icons";
+import { Sad01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import type { AxiosError } from "axios";
 import {
-	deletarAvaliacaoSentimento,
-	listarAvaliacoesSentimento,
+	deletarAvaliacao,
+	listarAvaliacoes,
 } from "@/api/avaliacao-sentimento/avalicao-sentimento.service";
-import { DialogDestructive } from "@/components/-/dialog-destructive";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
-import { formatarDataFeed } from "@/lib/date-fns";
+import type {
+	AvaliacaoMusculacao,
+	AvaliacaoProfissionalSaude,
+	AvaliacaoSentimento,
+} from "@/api/avaliacao-sentimento/schema";
+import type { ErrorResponse } from "@/api/schemas";
+import { toast } from "@/components/ui/toast";
 import { obterUsuarioId } from "@/lib/auth";
+import { obterInstanciaSalva } from "@/lib/instancia";
 import { queryClient } from "@/lib/react-query";
-import {
-	FREQUENCY_LABELS,
-	GATILHOS,
-	SENTIMENTOS,
-} from "../-data/-data-emotion";
+import { CardAvaliacaoEstudante } from "./card-avaliacao-estudante";
+import { CardAvaliacaoMusculacao } from "./card-avaliacao-musculacao";
+import { CardAvaliacaoProfissionalSaude } from "./card-avaliacao-profissional-saude";
 import { CardSkeleton } from "./skeleton-card";
 
 export const TableAvaliation = () => {
 	const useQueryClient = queryClient;
 	const usuarioId = obterUsuarioId();
+	const instancia = obterInstanciaSalva();
 
-	const { data, isPending } = useQuery({
-		queryKey: ["feelings", usuarioId],
-		queryFn: () => listarAvaliacoesSentimento(usuarioId),
-		staleTime: 1000 * 60 * 5, // 5 minutes
+	const { data, isPending, isError, error } = useQuery({
+		queryKey: ["avaliacoes", instancia, usuarioId],
+		queryFn: () => {
+			if (!instancia) {
+				throw new Error("Selecione uma instância para carregar as avaliações.");
+			}
+			return listarAvaliacoes(instancia, usuarioId);
+		},
+		enabled: instancia !== null,
+		staleTime: 1000 * 60 * 5,
 	});
 
 	const mutateDelete = useMutation({
-		mutationFn: deletarAvaliacaoSentimento,
+		mutationFn: deletarAvaliacao,
 		onSuccess: () => {
-			useQueryClient.invalidateQueries({ queryKey: ["feelings"] });
+			useQueryClient.invalidateQueries({
+				queryKey: ["avaliacoes", instancia, usuarioId],
+			});
 			useQueryClient.invalidateQueries({ queryKey: ["streak-period"] });
+			toast.add({
+				title: "Sucesso",
+				description: "Avaliação excluída com sucesso.",
+				type: "success",
+			});
+		},
+		onError: (deleteError: AxiosError<ErrorResponse>) => {
+			toast.add({
+				title: "Erro",
+				description:
+					deleteError.response?.data?.message ||
+					"Não foi possível excluir a avaliação.",
+				type: "error",
+			});
 		},
 	});
 
-	function handleDelete(dataRegistro: string): void {
-		mutateDelete.mutate({ usuarioId, dataRegistro });
+	function handleDelete(id: number): void {
+		if (!instancia) return;
+		mutateDelete.mutate({ instancia, usuarioId, id });
+	}
+
+	if (!instancia) {
+		return (
+			<p role="alert" className="text-sm text-destructive">
+				Nenhuma instância selecionada.
+			</p>
+		);
 	}
 
 	if (isPending) {
 		return <CardSkeleton />;
 	}
 
+	if (isError) {
+		return (
+			<p
+				role="alert"
+				className="rounded-md border border-destructive/40 p-4 text-sm text-destructive"
+			>
+				Não foi possível carregar as avaliações: {error.message}
+			</p>
+		);
+	}
+
 	if (!data || data.length === 0) {
 		return (
-			<div className="flex h-200 flex-col items-center justify-center gap-4">
+			<div className="flex h-80 flex-col items-center justify-center gap-4">
 				<HugeiconsIcon
 					icon={Sad01Icon}
 					strokeWidth={2}
@@ -68,120 +105,39 @@ export const TableAvaliation = () => {
 
 	return (
 		<div className="flex flex-col gap-4">
-			{data?.map((avaliacao) => {
+			{data.map((avaliacao) => {
+				if (instancia === "estudantes") {
+					return (
+						<CardAvaliacaoEstudante
+							key={avaliacao.id}
+							avaliacao={avaliacao as AvaliacaoSentimento}
+							onDelete={handleDelete}
+							isDeleting={mutateDelete.isPending}
+							isDeleteSuccess={mutateDelete.isSuccess}
+						/>
+					);
+				}
+
+				if (instancia === "profissionais-saude") {
+					return (
+						<CardAvaliacaoProfissionalSaude
+							key={avaliacao.id}
+							avaliacao={avaliacao as AvaliacaoProfissionalSaude}
+							onDelete={handleDelete}
+							isDeleting={mutateDelete.isPending}
+							isDeleteSuccess={mutateDelete.isSuccess}
+						/>
+					);
+				}
+
 				return (
-					<Card key={`${avaliacao.usuario.id}-${avaliacao.dataRegistro}`}>
-						<CardHeader className="flex items-center gap-4">
-							<div className="size-12 flex items-center justify-center rounded-full bg-primary/20 text-2xl">
-								{avaliacao.avaliacaoDia === 5
-									? "😊"
-									: avaliacao.avaliacaoDia === 4
-										? "🙂"
-										: avaliacao.avaliacaoDia === 3
-											? "😐"
-											: avaliacao.avaliacaoDia === 2
-												? "🙁"
-												: avaliacao.avaliacaoDia === 1
-													? "😞"
-													: avaliacao.avaliacaoDia === 0
-														? "😢"
-														: "❓"}
-							</div>
-							<div>
-								<CardTitle>
-									{formatarDataFeed(avaliacao.dataRegistro)}
-								</CardTitle>
-								<CardDescription>
-									{avaliacao.avaliacaoDia === 5
-										? "Dia sensacional! ✨"
-										: avaliacao.avaliacaoDia === 4
-											? "Dia muito bom!"
-											: avaliacao.avaliacaoDia === 3
-												? "Dia normal"
-												: avaliacao.avaliacaoDia === 2
-													? "Dia ruim, vai ficar tudo bem!"
-													: avaliacao.avaliacaoDia === 1
-														? "Dia péssimo, mas cuide-se"
-														: avaliacao.avaliacaoDia === 0}
-								</CardDescription>
-							</div>
-						</CardHeader>
-						<CardContent className="flex flex-col gap-4">
-							<p>{avaliacao.textoLivre}</p>
-							<div className="h-px w-full bg-border rounded-full " />
-
-							<div className="flex flex-wrap gap-2">
-								{avaliacao.sentimentos.map((sentimento) => {
-									const feeling = SENTIMENTOS.find(
-										(item) => item.id === sentimento.sentimento,
-									);
-									if (!feeling) {
-										return null;
-									}
-									return (
-										<Badge variant="secondary" key={sentimento.sentimento}>
-											<HugeiconsIcon
-												icon={feeling.icon}
-												strokeWidth={3}
-												color={feeling.primaryColor}
-											/>
-											<p className="flex items-center gap-1">{feeling.name}</p>
-											<div className="h-1 w-1 bg-muted-foreground rounded-full"></div>
-
-											<p className="text-muted-foreground">
-												{FREQUENCY_LABELS[sentimento.intensidade - 1] ||
-													"Intensidade desconhecida " + sentimento.intensidade}
-											</p>
-										</Badge>
-									);
-								})}
-							</div>
-							<div className="flex flex-wrap gap-2">
-								{avaliacao.gatilhos?.map((gatilho) => {
-									const gatilhoData = GATILHOS.find(
-										(item) => item.id === gatilho,
-									);
-									if (!gatilhoData) {
-										return null;
-									}
-
-									return (
-										<Badge variant="outline" key={gatilho}>
-											<HugeiconsIcon icon={gatilhoData.icon} strokeWidth={2} />
-											<p>{gatilhoData.name}</p>
-										</Badge>
-									);
-								})}
-							</div>
-							<div className="h-px w-full bg-border rounded-full " />
-						</CardContent>
-						<CardFooter className="flex justify-end gap-2">
-							<Link
-								className={`border! border-border! ${buttonVariants({
-									variant: "outline",
-									size: "icon-lg",
-								})}`}
-								to={`/sentimentos/$dataRegistro/editar`}
-								params={{ dataRegistro: avaliacao.dataRegistro }}
-							>
-								<HugeiconsIcon icon={Edit} strokeWidth={2} />
-							</Link>
-							<DialogDestructive
-								title="Deseja deletar essa avalição?"
-								description="Esta ação não pode ser desfeita."
-								triggerNode={
-									<HugeiconsIcon icon={Delete} strokeWidth={2} />
-								}
-								confirmNode={
-									<HugeiconsIcon icon={Delete} strokeWidth={2} />
-
-								}
-								onConfirm={() => handleDelete(avaliacao.dataRegistro)}
-								isPending={mutateDelete.isPending}
-								isSuccess={mutateDelete.isSuccess}
-							/>
-						</CardFooter>
-					</Card>
+					<CardAvaliacaoMusculacao
+						key={avaliacao.id}
+						avaliacao={avaliacao as AvaliacaoMusculacao}
+						onDelete={handleDelete}
+						isDeleting={mutateDelete.isPending}
+						isDeleteSuccess={mutateDelete.isSuccess}
+					/>
 				);
 			})}
 		</div>

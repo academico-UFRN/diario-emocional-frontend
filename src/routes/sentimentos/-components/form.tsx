@@ -1,10 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Controller, useForm } from "react-hook-form";
-import { AvaliacaoSentimentoInputSchema, type AvaliacaoSentimentoInput } from "@/api/avaliacao-sentimento/schema";
+import {
+	type AvaliacaoSentimentoInput,
+	AvaliacaoSentimentoInputSchema,
+} from "@/api/avaliacao-sentimento/schema";
 import { Button } from "@/components/ui/button";
 import {
 	Field,
+	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
@@ -16,7 +21,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { GATILHOS } from "../-data/-data-emotion";
 import { EspecificFeelingsComponent } from "./form-criar-sentimentos";
 import { CareComponent } from "./slider-feeling-status";
-import { CheckIcon } from "@hugeicons/core-free-icons";
 
 interface FormEmotionProps {
 	initialValues?: Partial<AvaliacaoSentimentoInput>;
@@ -44,6 +48,8 @@ export const FormEmotion = ({
 		},
 	});
 
+	const textoLivreLength = form.watch("textoLivre")?.length ?? 0;
+
 	return (
 		<form
 			id="create-feeling-form"
@@ -56,29 +62,34 @@ export const FormEmotion = ({
 					control={form.control}
 					render={({ field, fieldState }) => (
 						<Field data-invalid={fieldState.invalid}>
-							<CareComponent value={field.value ?? 0} />
+							<CareComponent value={field.value ?? 3} />
 							<FieldLabel htmlFor="feeling">Como está o dia hoje?</FieldLabel>
 							<Slider
 								min={1}
 								max={5}
 								step={1}
-								{...field}
-								value={[field.value ?? 0]}
-								onValueChange={(vals) => field.onChange(vals)}
+								value={[field.value ?? 3]}
+								onValueChange={(vals) => {
+									const next = Array.isArray(vals) ? vals[0] : vals;
+									if (typeof next === "number") {
+										field.onChange(next);
+									}
+								}}
 							/>
+							<FieldError>{fieldState.error?.message}</FieldError>
 						</Field>
 					)}
 				/>
 			</FieldGroup>
-			<EspecificFeelingsComponent
-				form={form}
-			/>
+
+			<EspecificFeelingsComponent form={form} />
+
 			<FieldGroup>
 				<Controller
 					name="gatilhos"
 					control={form.control}
-					render={({ field }) => (
-						<Field data-invalid={form.formState.errors.gatilhos}>
+					render={({ field, fieldState }) => (
+						<Field data-invalid={fieldState.invalid}>
 							<FieldLabel htmlFor="gatilhos">
 								Selecione os gatilhos que podem ter influenciado seus
 								sentimentos hoje:
@@ -106,36 +117,43 @@ export const FormEmotion = ({
 									</ToggleGroupItem>
 								))}
 							</ToggleGroup>
-							<FieldError>{form.formState.errors.gatilhos?.message}</FieldError>
-						</Field>
-					)}
-				></Controller>
-			</FieldGroup>
-			<FieldGroup>
-				<Controller
-					name="textoLivre"
-					control={form.control}
-					render={({ field }) => (
-						<Field data-invalid={form.formState.errors.textoLivre}>
-							<FieldLabel htmlFor="textoLivre">
-								Quer compartilhar mais sobre seus sentimentos hoje?
-							</FieldLabel>
-							<Textarea {...field} />
-							<FieldError>{form.formState.errors.textoLivre?.message}</FieldError>
+							<FieldError>{fieldState.error?.message}</FieldError>
 						</Field>
 					)}
 				/>
 			</FieldGroup>
+
+			<FieldGroup>
+				<Controller
+					name="textoLivre"
+					control={form.control}
+					render={({ field, fieldState }) => (
+						<Field data-invalid={fieldState.invalid}>
+							<FieldLabel htmlFor="textoLivre">
+								Quer compartilhar mais sobre seus sentimentos hoje?
+							</FieldLabel>
+							<Textarea
+								id="textoLivre"
+								maxLength={250}
+								placeholder="Escreva uma breve observação sobre o seu dia..."
+								{...field}
+								value={field.value ?? ""}
+							/>
+							<FieldDescription>
+								{textoLivreLength}/250 caracteres
+							</FieldDescription>
+							<FieldError>{fieldState.error?.message}</FieldError>
+						</Field>
+					)}
+				/>
+			</FieldGroup>
+
 			<div className="flex justify-end">
 				<Button type="submit" disabled={isPending}>
 					{isPending ? (
-						<>
-							<Spinner />
-						</>
+						<Spinner />
 					) : isSuccess ? (
-						<>
-							<HugeiconsIcon icon={CheckIcon} strokeWidth={2} />
-						</>
+						<HugeiconsIcon icon={CheckIcon} strokeWidth={2} />
 					) : (
 						submitText
 					)}
