@@ -10,19 +10,41 @@ export type Instancia = (typeof INSTANCIAS)[number];
 
 export const CONFIGURACAO_INSTANCIA: Record<
 	Instancia,
-	{ nome: string; rotaSugestoes: string }
+	{
+		nome: string;
+		rotaSugestoes: string;
+		rotaAvaliacoes: string;
+		tituloAvaliacao: string;
+		descricaoAvaliacao: string;
+		labelMenuAvaliacao: string;
+	}
 > = {
 	estudantes: {
 		nome: "Estudantes",
 		rotaSugestoes: "/sugestoes-estudante",
+		rotaAvaliacoes: "/avaliar-sentimentos",
+		tituloAvaliacao: "Avaliação de Sentimentos",
+		descricaoAvaliacao:
+			"Registre seu estado emocional e acompanhe sua evolução ao longo do tempo.",
+		labelMenuAvaliacao: "Avaliação de sentimentos",
 	},
 	"profissionais-saude": {
 		nome: "Profissionais da saúde",
 		rotaSugestoes: "/sugestoes-profissional-saude",
+		rotaAvaliacoes: "/avaliacoes/profissional-saude",
+		tituloAvaliacao: "Avaliação de Plantão",
+		descricaoAvaliacao:
+			"Registre sua jornada, atendimentos, nível de estresse e satisfação no trabalho.",
+		labelMenuAvaliacao: "Avaliação de plantão",
 	},
 	musculacao: {
 		nome: "Musculação",
 		rotaSugestoes: "/sugestoes-musculacao",
+		rotaAvaliacoes: "/avaliacoes/musculacao",
+		tituloAvaliacao: "Avaliação de Treino",
+		descricaoAvaliacao:
+			"Registre seu treino, intensidade, disposição pós-treino e qualidade da alimentação.",
+		labelMenuAvaliacao: "Avaliação de treino",
 	},
 };
 

@@ -31,7 +31,7 @@ import { Route as RelatoDiaCriarDataRegistroRouteImport } from './routes/relatoD
 import { Route as RelatoDiaEditarDataRegistroRouteImport } from './routes/relatoDia/editar/$dataRegistro'
 import { Route as RelatoDiaIndividualDataRegistroRouteImport } from './routes/relatoDia/individual/$dataRegistro'
 import { Route as RpdIdEditarRouteImport } from './routes/rpd/$id.editar'
-import { Route as SentimentosDataRegistroEditarRouteImport } from './routes/sentimentos/$dataRegistro.editar'
+import { Route as SentimentosIdEditarRouteImport } from './routes/sentimentos/$id.editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -151,12 +151,11 @@ const RpdIdEditarRoute = RpdIdEditarRouteImport.update({
   path: '/rpd/$id/editar',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SentimentosDataRegistroEditarRoute =
-  SentimentosDataRegistroEditarRouteImport.update({
-    id: '/sentimentos/$dataRegistro/editar',
-    path: '/sentimentos/$dataRegistro/editar',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const SentimentosIdEditarRoute = SentimentosIdEditarRouteImport.update({
+  id: '/sentimentos/$id/editar',
+  path: '/sentimentos/$id/editar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -181,7 +180,7 @@ export interface FileRoutesByFullPath {
   '/relatoDia/editar/$dataRegistro': typeof RelatoDiaEditarDataRegistroRoute
   '/relatoDia/individual/$dataRegistro': typeof RelatoDiaIndividualDataRegistroRoute
   '/rpd/$id/editar': typeof RpdIdEditarRoute
-  '/sentimentos/$dataRegistro/editar': typeof SentimentosDataRegistroEditarRoute
+  '/sentimentos/$id/editar': typeof SentimentosIdEditarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -206,7 +205,7 @@ export interface FileRoutesByTo {
   '/relatoDia/editar/$dataRegistro': typeof RelatoDiaEditarDataRegistroRoute
   '/relatoDia/individual/$dataRegistro': typeof RelatoDiaIndividualDataRegistroRoute
   '/rpd/$id/editar': typeof RpdIdEditarRoute
-  '/sentimentos/$dataRegistro/editar': typeof SentimentosDataRegistroEditarRoute
+  '/sentimentos/$id/editar': typeof SentimentosIdEditarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -232,7 +231,7 @@ export interface FileRoutesById {
   '/relatoDia/editar/$dataRegistro': typeof RelatoDiaEditarDataRegistroRoute
   '/relatoDia/individual/$dataRegistro': typeof RelatoDiaIndividualDataRegistroRoute
   '/rpd/$id/editar': typeof RpdIdEditarRoute
-  '/sentimentos/$dataRegistro/editar': typeof SentimentosDataRegistroEditarRoute
+  '/sentimentos/$id/editar': typeof SentimentosIdEditarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -259,7 +258,7 @@ export interface FileRouteTypes {
     | '/relatoDia/editar/$dataRegistro'
     | '/relatoDia/individual/$dataRegistro'
     | '/rpd/$id/editar'
-    | '/sentimentos/$dataRegistro/editar'
+    | '/sentimentos/$id/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -284,7 +283,7 @@ export interface FileRouteTypes {
     | '/relatoDia/editar/$dataRegistro'
     | '/relatoDia/individual/$dataRegistro'
     | '/rpd/$id/editar'
-    | '/sentimentos/$dataRegistro/editar'
+    | '/sentimentos/$id/editar'
   id:
     | '__root__'
     | '/'
@@ -309,7 +308,7 @@ export interface FileRouteTypes {
     | '/relatoDia/editar/$dataRegistro'
     | '/relatoDia/individual/$dataRegistro'
     | '/rpd/$id/editar'
-    | '/sentimentos/$dataRegistro/editar'
+    | '/sentimentos/$id/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -335,7 +334,7 @@ export interface RootRouteChildren {
   RelatoDiaEditarDataRegistroRoute: typeof RelatoDiaEditarDataRegistroRoute
   RelatoDiaIndividualDataRegistroRoute: typeof RelatoDiaIndividualDataRegistroRoute
   RpdIdEditarRoute: typeof RpdIdEditarRoute
-  SentimentosDataRegistroEditarRoute: typeof SentimentosDataRegistroEditarRoute
+  SentimentosIdEditarRoute: typeof SentimentosIdEditarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -494,11 +493,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpdIdEditarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sentimentos/$dataRegistro/editar': {
-      id: '/sentimentos/$dataRegistro/editar'
-      path: '/sentimentos/$dataRegistro/editar'
-      fullPath: '/sentimentos/$dataRegistro/editar'
-      preLoaderRoute: typeof SentimentosDataRegistroEditarRouteImport
+    '/sentimentos/$id/editar': {
+      id: '/sentimentos/$id/editar'
+      path: '/sentimentos/$id/editar'
+      fullPath: '/sentimentos/$id/editar'
+      preLoaderRoute: typeof SentimentosIdEditarRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -528,7 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   RelatoDiaEditarDataRegistroRoute: RelatoDiaEditarDataRegistroRoute,
   RelatoDiaIndividualDataRegistroRoute: RelatoDiaIndividualDataRegistroRoute,
   RpdIdEditarRoute: RpdIdEditarRoute,
-  SentimentosDataRegistroEditarRoute: SentimentosDataRegistroEditarRoute,
+  SentimentosIdEditarRoute: SentimentosIdEditarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

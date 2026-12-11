@@ -1,76 +1,139 @@
+import { CONFIGURACAO_INSTANCIA, type Instancia } from "@/lib/instancia";
 import { api } from "../axios";
 import type {
-  AvaliacaoSentimento,
-  AvaliacaoSentimentoInput,
+	AvaliacaoInputPorInstancia,
+	AvaliacaoPorInstancia,
+	AvaliacaoSentimento,
+	AvaliacaoSentimentoInput,
 } from "./schema";
 
-// Interfaces para os parâmetros das mutações
+function obterRotaAvaliacoes(instancia: Instancia): string {
+	return CONFIGURACAO_INSTANCIA[instancia].rotaAvaliacoes;
+}
+
+export interface CriarAvaliacaoInstanciaParams<
+	I extends Instancia = Instancia,
+> {
+	instancia: I;
+	usuarioId: number;
+	dados: AvaliacaoInputPorInstancia<I>;
+}
+
+export interface EditarAvaliacaoInstanciaParams<
+	I extends Instancia = Instancia,
+> {
+	instancia: I;
+	usuarioId: number;
+	id: number;
+	dados: AvaliacaoInputPorInstancia<I>;
+}
+
+export interface DeletarAvaliacaoInstanciaParams {
+	instancia: Instancia;
+	usuarioId: number;
+	id: number;
+}
+
+// POST {rotaAvaliacoes}/{usuarioId}
+export const criarAvaliacao = async <I extends Instancia>({
+	instancia,
+	usuarioId,
+	dados,
+}: CriarAvaliacaoInstanciaParams<I>): Promise<AvaliacaoPorInstancia<I>> => {
+	const { data } = await api.post<AvaliacaoPorInstancia<I>>(
+		`${obterRotaAvaliacoes(instancia)}/${usuarioId}`,
+		dados,
+	);
+	return data;
+};
+
+// GET {rotaAvaliacoes}/{usuarioId}
+export const listarAvaliacoes = async <I extends Instancia>(
+	instancia: I,
+	usuarioId: number,
+): Promise<AvaliacaoPorInstancia<I>[]> => {
+	const { data } = await api.get<AvaliacaoPorInstancia<I>[]>(
+		`${obterRotaAvaliacoes(instancia)}/${usuarioId}`,
+	);
+	return data;
+};
+
+// GET {rotaAvaliacoes}/{usuarioId}/{id}
+export const obterAvaliacao = async <I extends Instancia>(
+	instancia: I,
+	usuarioId: number,
+	id: number,
+): Promise<AvaliacaoPorInstancia<I>> => {
+	const { data } = await api.get<AvaliacaoPorInstancia<I>>(
+		`${obterRotaAvaliacoes(instancia)}/${usuarioId}/${id}`,
+	);
+	return data;
+};
+
+// PUT {rotaAvaliacoes}/{usuarioId}/{id}
+export const editarAvaliacao = async <I extends Instancia>({
+	instancia,
+	usuarioId,
+	id,
+	dados,
+}: EditarAvaliacaoInstanciaParams<I>): Promise<AvaliacaoPorInstancia<I>> => {
+	const { data } = await api.put<AvaliacaoPorInstancia<I>>(
+		`${obterRotaAvaliacoes(instancia)}/${usuarioId}/${id}`,
+		dados,
+	);
+	return data;
+};
+
+// DELETE {rotaAvaliacoes}/{usuarioId}/{id}
+export const deletarAvaliacao = async ({
+	instancia,
+	usuarioId,
+	id,
+}: DeletarAvaliacaoInstanciaParams): Promise<void> => {
+	await api.delete(`${obterRotaAvaliacoes(instancia)}/${usuarioId}/${id}`);
+};
+
+// Wrappers retrocompatíveis para a instância de estudantes
 export interface CriarAvaliacaoParams {
-  usuarioId: number;
-  dados: AvaliacaoSentimentoInput;
+	usuarioId: number;
+	dados: AvaliacaoSentimentoInput;
 }
 
 export interface EditarAvaliacaoParams {
-  usuarioId: number;
-  dataRegistro: string;
-  dados: AvaliacaoSentimentoInput;
+	usuarioId: number;
+	id: number;
+	dados: AvaliacaoSentimentoInput;
 }
 
 export interface DeletarAvaliacaoParams {
-  usuarioId: number;
-  dataRegistro: string;
+	usuarioId: number;
+	id: number;
 }
 
-// POST /avaliar-sentimentos/{usuarioId}
-export const criarAvaliacaoSentimento = async ({
-  usuarioId,
-  dados,
-}: CriarAvaliacaoParams): Promise<AvaliacaoSentimento> => {
-  const { data } = await api.post<AvaliacaoSentimento>(
-    `/avaliar-sentimentos/${usuarioId}`,
-    dados
-  );
-  return data;
-};
+export const criarAvaliacaoSentimento = ({
+	usuarioId,
+	dados,
+}: CriarAvaliacaoParams): Promise<AvaliacaoSentimento> =>
+	criarAvaliacao({ instancia: "estudantes", usuarioId, dados });
 
-// GET /avaliar-sentimentos/{usuarioId}
-export const listarAvaliacoesSentimento = async (
-  usuarioId: number
-): Promise<AvaliacaoSentimento[]> => {
-  const { data } = await api.get<AvaliacaoSentimento[]>(
-    `/avaliar-sentimentos/${usuarioId}`
-  );
-  return data;
-};
+export const listarAvaliacoesSentimento = (
+	usuarioId: number,
+): Promise<AvaliacaoSentimento[]> => listarAvaliacoes("estudantes", usuarioId);
 
-// GET /avaliar-sentimentos/{usuarioId}/{dataRegistro}
-export const obterAvaliacaoSentimento = async (
-  usuarioId: number,
-  dataRegistro: string
-): Promise<AvaliacaoSentimento> => {
-  const { data } = await api.get<AvaliacaoSentimento>(
-    `/avaliar-sentimentos/${usuarioId}/${dataRegistro}`
-  );
-  return data;
-};
+export const obterAvaliacaoSentimento = (
+	usuarioId: number,
+	id: number,
+): Promise<AvaliacaoSentimento> => obterAvaliacao("estudantes", usuarioId, id);
 
-// PUT /avaliar-sentimentos/{usuarioId}/{dataRegistro}
-export const editarAvaliacaoSentimento = async ({
-  usuarioId,
-  dataRegistro,
-  dados,
-}: EditarAvaliacaoParams): Promise<AvaliacaoSentimento> => {
-  const { data } = await api.put<AvaliacaoSentimento>(
-    `/avaliar-sentimentos/${usuarioId}/${dataRegistro}`,
-    dados
-  );
-  return data;
-};
+export const editarAvaliacaoSentimento = ({
+	usuarioId,
+	id,
+	dados,
+}: EditarAvaliacaoParams): Promise<AvaliacaoSentimento> =>
+	editarAvaliacao({ instancia: "estudantes", usuarioId, id, dados });
 
-// DELETE /avaliar-sentimentos/{usuarioId}/{dataRegistro}
-export const deletarAvaliacaoSentimento = async ({
-  usuarioId,
-  dataRegistro,
-}: DeletarAvaliacaoParams): Promise<void> => {
-  await api.delete(`/avaliar-sentimentos/${usuarioId}/${dataRegistro}`);
-};
+export const deletarAvaliacaoSentimento = ({
+	usuarioId,
+	id,
+}: DeletarAvaliacaoParams): Promise<void> =>
+	deletarAvaliacao({ instancia: "estudantes", usuarioId, id });
