@@ -1,9 +1,14 @@
 import { api } from "../axios";
-import type { ChatRequest, ChatResponse, ChatResumoResponse } from "./schema";
+import type {
+    ChatRequest,
+    ChatResponse,
+    ChatResumoResponse,
+    CriarChatRequest,
+} from "./schema";
 
 export interface CriarChatParams {
     usuarioId: number;
-    dados: ChatRequest;
+    dados: CriarChatRequest;
 }
 
 export interface EnviarMensagemChatParams {

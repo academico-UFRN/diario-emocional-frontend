@@ -1,3 +1,5 @@
+import type { InstanciaApi } from "@/lib/instancia";
+
 export interface ChatMessage {
     id: string;
     papel: "USER" | "IA";
@@ -12,10 +14,15 @@ export interface ChatResponse {
     modelo: string;
     pergunta?: string | null;
     concluiu?: boolean;
+    instancia: InstanciaApi | null;
 }
 
 export interface ChatRequest {
     mensagem: string;
+}
+
+export interface CriarChatRequest extends ChatRequest {
+    instancia: InstanciaApi;
 }
 
 export interface ChatResumoResponse {

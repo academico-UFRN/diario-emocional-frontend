@@ -1,7 +1,9 @@
+import axios from "axios";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { enviarMensagemChat, obterChat } from "@/api/chat/chat.service";
+import type { ErrorResponse } from "@/api/schemas";
 import type { ChatResponse } from "@/api/chat/schema";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
@@ -76,9 +78,19 @@ function RouteComponent() {
         },
       );
 
+      const backendMessage = axios.isAxiosError<ErrorResponse>(error)
+        ? error.response?.data?.message
+        : undefined;
+      const status = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
+
       toast.add({
         title: "Erro ao enviar mensagem",
-        description: `Ocorreu um erro ao enviar a mensagem: ${error}`,
+        description:
+          status === 409
+            ? `${backendMessage || "Este chat foi concluído ou está sem instância."} Inicie um novo chat para continuar.`
+            : `Ocorreu um erro ao enviar a mensagem: ${error}`,
         type: "error",
       });
     },

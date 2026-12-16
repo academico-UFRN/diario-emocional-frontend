@@ -8,6 +8,17 @@ export const INSTANCIAS = [
 
 export type Instancia = (typeof INSTANCIAS)[number];
 
+export type InstanciaApi =
+	| "ESTUDANTE"
+	| "PROFISSIONAL_SAUDE"
+	| "MUSCULACAO";
+
+export const INSTANCIA_API: Record<Instancia, InstanciaApi> = {
+	estudantes: "ESTUDANTE",
+	"profissionais-saude": "PROFISSIONAL_SAUDE",
+	musculacao: "MUSCULACAO",
+};
+
 export const CONFIGURACAO_INSTANCIA: Record<
 	Instancia,
 	{

@@ -10,12 +10,17 @@ import {
 	Stethoscope,
 	type LucideIcon,
 } from "lucide-react";
-import { criarUsuario, loginUsuario } from "@/api/usuario/usuario.service";
+import {
+	criarUsuario,
+	loginUsuario,
+	registrarInstancia,
+} from "@/api/usuario/usuario.service";
 import type { ErrorResponse } from "@/api/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { salvarUsuarioId } from "@/lib/auth";
 import {
+	INSTANCIA_API,
 	limparInstancia,
 	obterInstanciaSalva,
 	salvarInstancia,
@@ -93,6 +98,20 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 		setErro(null);
 	}
 
+	async function registrarInstanciaSelecionada(usuarioId: number): Promise<boolean> {
+		if (!instancia) {
+			setErro("Selecione uma instância antes de continuar.");
+			return false;
+		}
+
+		try {
+			await registrarInstancia(usuarioId, INSTANCIA_API[instancia]);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		setErro(null);
@@ -100,6 +119,14 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
 		try {
 			const usuarioId = await loginUsuario({ nome: nome.trim(), senha });
+			const instanciaRegistrada = await registrarInstanciaSelecionada(usuarioId);
+			if (!instanciaRegistrada) {
+				setErro(
+					"Não foi possível registrar sua instância. Tente novamente antes de entrar.",
+				);
+				return;
+			}
+
 			salvarUsuarioId(usuarioId);
 			onLogin(usuarioId);
 		} catch (error) {
@@ -142,6 +169,14 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 				nome: nomeCadastro.trim(),
 				senha: senhaCadastro,
 			});
+
+			const instanciaRegistrada = await registrarInstanciaSelecionada(usuarioId);
+			if (!instanciaRegistrada) {
+				setErro(
+					"Seu usuário foi criado, mas não foi possível registrar a instância. Faça login com esse usuário para tentar novamente; não é necessário criar outra conta.",
+				);
+				return;
+			}
 
 			salvarUsuarioId(usuarioId);
 			onLogin(usuarioId);

@@ -1,12 +1,16 @@
+import axios from "axios";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { criarChat } from "@/api/chat/chat.service";
 import type { ChatResponse } from "@/api/chat/schema";
+import type { ErrorResponse } from "@/api/schemas";
+import { registrarInstancia } from "@/api/usuario/usuario.service";
 import { Heading } from "@/components/-/typography";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { toast } from "@/components/ui/toast";
 import { obterUsuarioId } from "@/lib/auth";
+import { INSTANCIA_API, obterInstanciaSalva } from "@/lib/instancia";
 import { queryClient } from "@/lib/react-query";
 import { InputChat } from "./chat-input-bar";
 import { ChatScroller } from "./chat-scroller";
@@ -17,7 +21,26 @@ export const Chat = () => {
     const [mensagemInicial, setMensagemInicial] = useState<string>();
 
     const { isPending: isPendingCriarChat, mutate: criarMensagem } = useMutation({
-        mutationFn: criarChat,
+        mutationFn: async (params: Parameters<typeof criarChat>[0]) => {
+            try {
+                return await criarChat(params);
+            } catch (error) {
+                const instancia = obterInstanciaSalva();
+                if (
+                    !instancia ||
+                    !axios.isAxiosError(error) ||
+                    error.response?.status !== 409
+                ) {
+                    throw error;
+                }
+
+                await registrarInstancia(
+                    params.usuarioId,
+                    INSTANCIA_API[instancia],
+                );
+                return criarChat(params);
+            }
+        },
         onSuccess: (chat: ChatResponse) => {
             queryClient.setQueryData(["chat", chat.id], chat);
             queryClient.invalidateQueries({ queryKey: ["listarChats"] });
@@ -28,17 +51,37 @@ export const Chat = () => {
         },
         onError: (error) => {
             setMensagemInicial(undefined);
+            const status = axios.isAxiosError<ErrorResponse>(error)
+                ? error.response?.status
+                : undefined;
             toast.add({
                 title: "Erro ao criar chat",
-                description: `Ocorreu um erro ao criar o chat: ${error}`,
+                description:
+                    status === 403
+                        ? "Saia da conta e entre novamente para continuar."
+                        : `Ocorreu um erro ao criar o chat: ${error}`,
                 type: "error",
             });
         },
     });
 
     function onSubmit(mensagem: string) {
+        const instancia = obterInstanciaSalva();
+        if (!instancia) {
+            toast.add({
+                title: "Entre novamente",
+                description:
+                    "Não encontramos sua instância salva. Saia da conta e entre novamente para iniciar um chat.",
+                type: "error",
+            });
+            return;
+        }
+
         setMensagemInicial(mensagem);
-        criarMensagem({ usuarioId: obterUsuarioId(), dados: { mensagem } });
+        criarMensagem({
+            usuarioId: obterUsuarioId(),
+            dados: { mensagem, instancia: INSTANCIA_API[instancia] },
+        });
     }
 
     return (
