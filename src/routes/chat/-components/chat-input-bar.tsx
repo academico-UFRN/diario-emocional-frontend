@@ -25,10 +25,13 @@ const ChatInputSchema = z.object({
 
 interface InputChatProps {
     isPending?: boolean;
+    disabled?: boolean;
     onSubmit: (mensagem: string) => void;
 }
 
-export const InputChat = ({ onSubmit, isPending }: InputChatProps) => {
+export const InputChat = ({ onSubmit, isPending, disabled }: InputChatProps) => {
+    const bloqueado = isPending || disabled;
+
     const form = useForm<z.infer<typeof ChatInputSchema>>({
         resolver: zodResolver(ChatInputSchema),
         defaultValues: {
@@ -82,8 +85,15 @@ export const InputChat = ({ onSubmit, isPending }: InputChatProps) => {
             className="flex flex-col gap-2 pb-6 w-full"
         >
             <div
-                className={`flex items-center py-2 px-4 bg-input rounded-3xl mx-auto w-full max-w-4xl gap-0 relative ${form.getValues("mensagem").length > 80 && "flex-col items-end"}`}
+                className={`flex items-center py-2 px-4 bg-input rounded-3xl mx-auto w-full max-w-4xl gap-0 relative ${form.getValues("mensagem").length > 80 && "flex-col items-end"} ${disabled ? "justify-center min-h-14 border border-success/30 bg-success/5" : ""}`}
             >
+                {disabled ? (
+                    <div className="flex items-center gap-2 text-sm font-medium text-success">
+                        <ShieldCheck className="size-4" />
+                        <span>Conversa concluída</span>
+                    </div>
+                ) : (
+                    <>
                 <FieldGroup>
                     <Controller
                         name="mensagem"
@@ -100,7 +110,7 @@ export const InputChat = ({ onSubmit, isPending }: InputChatProps) => {
                                     {...field}
                                     className="w-full max-h-28 min-h-10 bg-transparent border-0 border-gray-300 focus:border-blue-500  focus-visible:border-transparent focus-visible:ring-0"
                                     rows={3}
-                                    disabled={isPending}
+                                    disabled={bloqueado}
                                 />
                                 <FieldError>
                                     {form.formState.errors.mensagem?.message}
@@ -135,7 +145,7 @@ export const InputChat = ({ onSubmit, isPending }: InputChatProps) => {
                                     type="button"
                                     variant={listening ? "default" : "ghost"}
                                     size="icon-sm"
-                                    disabled={isPending || !browserSupportsSpeechRecognition}
+                                    disabled={bloqueado || !browserSupportsSpeechRecognition}
                                     onClick={alternarMicrofone}
                                     aria-label={
                                         listening ? "Parar microfone" : "Iniciar microfone"
@@ -155,7 +165,7 @@ export const InputChat = ({ onSubmit, isPending }: InputChatProps) => {
                             </p>
                         </TooltipContent>
                     </Tooltip>
-                    {form.watch("mensagem") && (
+                    {form.watch("mensagem") && !bloqueado && (
                         <Button
                             type="submit"
                             variant={"default"}
@@ -166,6 +176,8 @@ export const InputChat = ({ onSubmit, isPending }: InputChatProps) => {
                         </Button>
                     )}
                 </div>
+                    </>
+                )}
             </div>
         </form>
     );

@@ -42,7 +42,28 @@ export const Chat = () => {
             }
         },
         onSuccess: (chat: ChatResponse) => {
-            queryClient.setQueryData(["chat", chat.id], chat);
+            const perguntaJaExiste = chat.pergunta
+                ? chat.mensagens.some(
+                    (mensagem) =>
+                        mensagem.papel === "IA" && mensagem.conteudo === chat.pergunta,
+                )
+                : true;
+            const chatAtualizado: ChatResponse = perguntaJaExiste
+                ? chat
+                : {
+                    ...chat,
+                    mensagens: [
+                        ...chat.mensagens,
+                        {
+                            id: `pergunta-${Date.now()}`,
+                            papel: "IA",
+                            criadoEm: new Date().toISOString(),
+                            conteudo: chat.pergunta!,
+                        },
+                    ],
+                };
+
+            queryClient.setQueryData(["chat", chat.id], chatAtualizado);
             queryClient.invalidateQueries({ queryKey: ["listarChats"] });
             navigate({
                 to: "/chat/$chatId",

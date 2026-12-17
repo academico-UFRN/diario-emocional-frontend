@@ -49,17 +49,35 @@ function RouteComponent() {
         ["chat", chatId],
         (currentChat: ChatResponse | undefined) => {
           if (!currentChat) return currentChat;
+
+          const mensagensResposta = data.mensagens.filter(
+            (mensagem) => mensagem.id !== tempChatId,
+          );
+          const mensagemPerguntaJaExiste = data.pergunta
+            ? mensagensResposta.some(
+                (mensagem) =>
+                  mensagem.papel === "IA" && mensagem.conteudo === data.pergunta,
+              )
+            : true;
+
           return {
             ...currentChat,
-            mensagens: [
-              ...currentChat.mensagens.filter(
-                (mensagem) => mensagem.id !== tempChatId,
-              ),
-              ...data.mensagens.slice(-2),
-            ],
+            ...data,
+            mensagens: mensagemPerguntaJaExiste
+              ? mensagensResposta
+              : [
+                  ...mensagensResposta,
+                  {
+                    id: `pergunta-${Date.now()}`,
+                    papel: "IA",
+                    criadoEm: new Date().toISOString(),
+                    conteudo: data.pergunta!,
+                  },
+                ],
           };
         },
       );
+
       setTempChatId(`temp-id-${Date.now()}`);
     },
     onError: (error) => {
@@ -97,6 +115,8 @@ function RouteComponent() {
   });
 
   function onSubmit(mensagem: string) {
+    if (data?.concluiu) return;
+
     useQueryClient.setQueryData<ChatResponse>(
       ["chat", chatId],
       (currentChat: ChatResponse | undefined) => {
@@ -133,7 +153,11 @@ function RouteComponent() {
             isPending={isPendingMensagem}
           />
         )}
-        <InputChat onSubmit={onSubmit} isPending={isPendingMensagem} />
+        <InputChat
+          onSubmit={onSubmit}
+          isPending={isPendingMensagem}
+          disabled={data?.concluiu === true}
+        />
       </div>
     </SidebarProvider>
   );
